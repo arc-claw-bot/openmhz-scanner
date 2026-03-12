@@ -1,0 +1,199 @@
+<!--
+  OpenMHz Scanner Dashboard Widget
+  Embed this in any HTML dashboard. Set SCANNER_JSON_URL to your scanner.json path.
+  
+  Usage:
+    <div id="scanner-widget"></div>
+    <script>
+      const SCANNER_JSON_URL = "./dashboard/scanner.json";
+    </script>
+    <script src="dashboard-widget.html"></script>
+  
+  Or just open this file directly — it works standalone.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📻 Scanner Feed</title>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --card-bg: #141414;
+    --border: #222;
+    --text: #e0e0e0;
+    --text-dim: #888;
+    --accent-fire: #ff6b35;
+    --accent-police: #4a9eff;
+    --accent-ems: #ff4a6e;
+    --accent-alert: #ff3333;
+    --accent-green: #33cc66;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro', system-ui, sans-serif; padding: 16px; }
+  
+  .scanner-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+  }
+  .scanner-header h2 { font-size: 1.2em; }
+  .scanner-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.8em; color: var(--text-dim);
+  }
+  .scanner-status .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent-green); animation: pulse 2s infinite;
+  }
+  .scanner-status.offline .dot { background: var(--accent-alert); animation: none; }
+  
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  
+  .stats-row {
+    display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .stat-card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 14px; flex: 1; min-width: 100px;
+  }
+  .stat-card .label { font-size: 0.7em; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-card .value { font-size: 1.4em; font-weight: 600; margin-top: 2px; }
+  
+  .events-list { display: flex; flex-direction: column; gap: 8px; max-height: 600px; overflow-y: auto; }
+  
+  .event-card {
+    background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; transition: border-color 0.2s;
+  }
+  .event-card:hover { border-color: #444; }
+  .event-card.alert { border-left: 3px solid var(--accent-alert); }
+  .event-card.fire { border-left: 3px solid var(--accent-fire); }
+  .event-card.police { border-left: 3px solid var(--accent-police); }
+  .event-card.ems { border-left: 3px solid var(--accent-ems); }
+  
+  .event-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px; font-size: 0.8em; color: var(--text-dim);
+  }
+  .event-category {
+    padding: 2px 8px; border-radius: 4px; font-size: 0.75em; font-weight: 600; text-transform: uppercase;
+  }
+  .event-category.fire { background: rgba(255,107,53,0.15); color: var(--accent-fire); }
+  .event-category.police { background: rgba(74,158,255,0.15); color: var(--accent-police); }
+  .event-category.ems { background: rgba(255,74,110,0.15); color: var(--accent-ems); }
+  
+  .event-transcript { font-size: 0.9em; line-height: 1.4; }
+  .event-alert-reason { font-size: 0.8em; color: var(--accent-alert); margin-top: 4px; }
+  
+  .empty-state { text-align: center; padding: 40px; color: var(--text-dim); }
+</style>
+</head>
+<body>
+
+<div id="scanner-widget">
+  <div class="scanner-header">
+    <h2>📻 Scanner Feed</h2>
+    <div class="scanner-status" id="status">
+      <span class="dot"></span>
+      <span id="status-text">Loading...</span>
+    </div>
+  </div>
+  
+  <div class="stats-row" id="stats-row">
+    <div class="stat-card"><div class="label">Today</div><div class="value" id="stat-today">—</div></div>
+    <div class="stat-card"><div class="label">Alerts</div><div class="value" id="stat-alerts">—</div></div>
+    <div class="stat-card"><div class="label">Incidents</div><div class="value" id="stat-incidents">—</div></div>
+    <div class="stat-card"><div class="label">Total</div><div class="value" id="stat-total">—</div></div>
+  </div>
+  
+  <div class="events-list" id="events-list">
+    <div class="empty-state">Waiting for scanner data...</div>
+  </div>
+</div>
+
+<script>
+// Configure this to your scanner.json location
+const SCANNER_JSON_URL = typeof window.SCANNER_JSON_URL !== 'undefined' 
+  ? window.SCANNER_JSON_URL 
+  : './dashboard/scanner.json';
+
+const REFRESH_INTERVAL = 30000; // 30 seconds
+
+function formatTime(ts) {
+  try {
+    const d = new Date(ts);
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  } catch { return ts; }
+}
+
+function categoryEmoji(type) {
+  return { fire: '🔥', police: '🚔', ems: '🚑' }[type] || '📻';
+}
+
+function renderWidget(data) {
+  // Status
+  const statusEl = document.getElementById('status');
+  const statusText = document.getElementById('status-text');
+  if (data.status === 'online') {
+    statusEl.classList.remove('offline');
+    const sys = data.system ? data.system.name : 'Connected';
+    statusText.textContent = sys;
+  } else {
+    statusEl.classList.add('offline');
+    statusText.textContent = data.status || 'Offline';
+  }
+  
+  // Stats
+  const stats = data.stats || {};
+  document.getElementById('stat-today').textContent = stats.todayCalls || 0;
+  document.getElementById('stat-alerts').textContent = stats.alertsSent || 0;
+  document.getElementById('stat-incidents').textContent = stats.incidentCount || 0;
+  document.getElementById('stat-total').textContent = stats.totalCalls || 0;
+  
+  // Events
+  const eventsList = document.getElementById('events-list');
+  const events = (data.recentEvents || []).slice(0, 50);
+  
+  if (events.length === 0) {
+    eventsList.innerHTML = '<div class="empty-state">No recent scanner events</div>';
+    return;
+  }
+  
+  eventsList.innerHTML = events.map(ev => {
+    const type = ev.type || 'other';
+    const alertClass = ev.isAlert ? ' alert' : '';
+    const transcript = ev.annotated_transcript || ev.transcript || 'No transcript';
+    
+    return `
+      <div class="event-card ${type}${alertClass}">
+        <div class="event-meta">
+          <span>${categoryEmoji(type)} <strong>${ev.talkgroup || 'Unknown'}</strong></span>
+          <span class="event-category ${type}">${type}</span>
+          <span>${formatTime(ev.timestamp)}</span>
+        </div>
+        <div class="event-transcript">${transcript}</div>
+        ${ev.isAlert && ev.alertReason ? `<div class="event-alert-reason">⚠️ ${ev.alertReason}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+async function refresh() {
+  try {
+    const resp = await fetch(SCANNER_JSON_URL + '?t=' + Date.now());
+    if (resp.ok) {
+      const data = await resp.json();
+      renderWidget(data);
+    }
+  } catch (e) {
+    console.warn('Scanner widget fetch error:', e);
+  }
+}
+
+refresh();
+setInterval(refresh, REFRESH_INTERVAL);
+</script>
+
+</body>
+</html>

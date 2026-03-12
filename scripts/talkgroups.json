@@ -1,0 +1,41 @@
+{
+  "system": "example_system",
+  "name": "Example County P25 Trunked Radio System",
+  "api_base": "https://api.openmhz.com",
+  "media_base": "https://media2.openmhz.com",
+  "talkgroups": {
+    "1001": {"alpha": "PD Dispatch", "desc": "Police Dispatch", "category": "police"},
+    "1002": {"alpha": "PD Tac 1", "desc": "Police Tactical 1", "category": "police"},
+    "1003": {"alpha": "PD Tac 2", "desc": "Police Tactical 2", "category": "police"},
+    "1004": {"alpha": "PD Priority", "desc": "Police Priority Channel", "category": "police"},
+    "2001": {"alpha": "FD Dispatch", "desc": "Fire Dispatch", "category": "fire"},
+    "2002": {"alpha": "FD Tac 1", "desc": "Fire Tactical 1", "category": "fire"},
+    "2003": {"alpha": "FD Command", "desc": "Fire Command", "category": "fire"},
+    "2004": {"alpha": "FD Paging", "desc": "Fire Paging", "category": "fire"},
+    "3001": {"alpha": "EMS Dispatch", "desc": "EMS Dispatch", "category": "ems"},
+    "3002": {"alpha": "EMS Tac 1", "desc": "EMS Tactical 1", "category": "ems"},
+    "3003": {"alpha": "EMS MCI", "desc": "EMS Mass Casualty", "category": "ems"},
+    "4001": {"alpha": "HazMat Ops", "desc": "HazMat Operations", "category": "fire"},
+    "5001": {"alpha": "SO Patrol", "desc": "Sheriff Patrol", "category": "police"},
+    "5002": {"alpha": "SO Tac", "desc": "Sheriff Tactical", "category": "police"},
+    "9001": {"alpha": "DES 911", "desc": "Emergency Services 911", "category": "ems"}
+  },
+  "priority_talkgroups": [1004, 3003, 4001],
+  "location_talkgroups": [],
+  "alert_keywords": {
+    "high": [
+      "structure fire", "working fire", "cardiac arrest", "shooting",
+      "stabbing", "missing person", "amber alert", "hazmat",
+      "mutual aid", "entrapment", "mass casualty", "MCI",
+      "active shooter", "fatality", "DOA", "signal 30"
+    ],
+    "medium": [
+      "accident with injuries", "MVA", "motor vehicle",
+      "water rescue", "gas leak", "brush fire", "alarm drop",
+      "aided case", "domestic", "pursuit", "DWI"
+    ],
+    "location": [
+      "main street", "highway 101", "downtown", "industrial park"
+    ]
+  }
+}

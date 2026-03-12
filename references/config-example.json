@@ -1,0 +1,38 @@
+{
+  "system": "knoxtnp25",
+  "name": "Knox County, TN P25 System",
+  "api_base": "https://api.openmhz.com",
+  "media_base": "https://media2.openmhz.com",
+  "talkgroups": {
+    "1001": {"alpha": "KPD Disp East", "desc": "Knoxville PD Dispatch East", "category": "police"},
+    "1002": {"alpha": "KPD Disp West", "desc": "Knoxville PD Dispatch West", "category": "police"},
+    "1003": {"alpha": "KPD Tac 1", "desc": "Knoxville PD Tactical 1", "category": "police"},
+    "1004": {"alpha": "KPD Tac 2", "desc": "Knoxville PD Tactical 2", "category": "police"},
+    "2001": {"alpha": "KCSO Disp", "desc": "Knox County Sheriff Dispatch", "category": "police"},
+    "2002": {"alpha": "KCSO Tac", "desc": "Knox County Sheriff Tactical", "category": "police"},
+    "3001": {"alpha": "KFD Disp", "desc": "Knoxville Fire Dispatch", "category": "fire"},
+    "3002": {"alpha": "KFD Tac 1", "desc": "Knoxville Fire Tactical 1", "category": "fire"},
+    "3003": {"alpha": "KFD Tac 2", "desc": "Knoxville Fire Tactical 2", "category": "fire"},
+    "4001": {"alpha": "AMR Disp", "desc": "AMR Ambulance Dispatch", "category": "ems"},
+    "4002": {"alpha": "AMR Tac", "desc": "AMR Ambulance Tactical", "category": "ems"},
+    "5001": {"alpha": "E911 Ops", "desc": "E911 Operations", "category": "ems"}
+  },
+  "location_talkgroups": [],
+  "priority_talkgroups": [1003, 1004, 3001],
+  "alert_keywords": {
+    "high": [
+      "structure fire", "working fire", "cardiac arrest", "shooting",
+      "stabbing", "missing person", "amber alert", "hazmat",
+      "mutual aid", "entrapment", "mass casualty", "MCI",
+      "active shooter", "fatality", "DOA", "signal 30"
+    ],
+    "medium": [
+      "accident with injuries", "MVA", "motor vehicle",
+      "water rescue", "gas leak", "brush fire", "alarm drop",
+      "aided case", "domestic", "pursuit", "DWI"
+    ],
+    "location": [
+      "downtown", "university", "interstate 40", "interstate 75"
+    ]
+  }
+}
